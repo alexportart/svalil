@@ -6,6 +6,8 @@ import { Guide } from "@/lib/types";
 import Footer from "@/components/Footer";
 import NewBadgeClient from "@/components/NewBadgeClient";
 import SaveLinks from "@/components/SaveLinks";
+import SubscribeCTA from "@/components/SubscribeCTA";
+import JsonLd from "@/components/JsonLd";
 
 function RelatedGuides({ current }: { current: Guide }) {
   const related = getGuides()
@@ -38,14 +40,31 @@ export async function generateStaticParams() {
   return getGuides().map(g => ({ slug: g.slug }));
 }
 
+const BASE_URL = "https://svalil.com";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) return {};
+  const url = `${BASE_URL}/guides/${guide.slug}`;
   return {
     title: guide.title,
     description: guide.description,
-    openGraph: { title: guide.title, description: guide.description },
+    keywords: guide.tags,
+    alternates: { canonical: url },
+    openGraph: {
+      title: guide.title,
+      description: guide.description,
+      type: "article",
+      url,
+      siteName: "Svalil.com",
+      locale: "ru_RS",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: guide.title,
+      description: guide.description,
+    },
   };
 }
 
@@ -71,8 +90,38 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   const diff = DIFFICULTY_COLORS[guide.difficulty];
 
+  const url = `${BASE_URL}/guides/${guide.slug}`;
+  const stripMd = (s: string) =>
+    (s ?? "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/\[(.+?)\]\(.+?\)/g, "$1").replace(/\n+/g, " ").trim();
+  const howToLd = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: guide.title,
+    description: guide.description,
+    inLanguage: "ru",
+    totalTime: guide.timeRequired,
+    image: `${BASE_URL}/logo.png`,
+    step: guide.steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.title,
+      text: stripMd(s.content ?? s.description ?? s.title),
+    })),
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Главная", item: BASE_URL },
+      { "@type": "ListItem", position: 2, name: "Гайды", item: `${BASE_URL}/guides` },
+      { "@type": "ListItem", position: 3, name: guide.title, item: url },
+    ],
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: "#F3F5F9" }}>
+      <JsonLd data={howToLd} />
+      <JsonLd data={breadcrumbLd} />
       <article style={{ maxWidth: 740, margin: "0 auto", padding: "48px 24px 80px" }}>
 
         {/* Breadcrumb */}
@@ -163,6 +212,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* Сохранить себе */}
           <SaveLinks title={guide.title} />
+
+          {/* Подписка на каналы */}
+          <SubscribeCTA />
 
           {/* Related */}
           <RelatedGuides current={guide} />

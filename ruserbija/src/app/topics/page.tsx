@@ -8,6 +8,7 @@ import { Icons } from "@/components/icons";
 export const metadata: Metadata = {
   title: "Справочник эмигранта в Сербии",
   description: "Пошаговый справочник для эмигрантов в Сербии: ВНЖ, ПМЖ, бизнес и ИП, банки, авто, медицина, документы и быт.",
+  alternates: { canonical: "https://svalil.com/topics" },
 };
 
 export default function TopicsPage() {

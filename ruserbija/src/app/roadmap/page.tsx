@@ -2,9 +2,11 @@ import Footer from "@/components/Footer";
 import RoadmapTree from "@/components/RoadmapTree/RoadmapTree";
 
 export const metadata = {
-  title: "Карта пути эмигранта в Сербию | Svalil.com",
+  title: "Карта пути эмигранта в Сербию",
   description:
     "Визуальная карта всех путей легализации в Сербии: виза-ран, ВНЖ по ИП, ООО, работе, браку, недвижимости, учёбе — и путь к ПМЖ и гражданству.",
+  keywords: ["карта эмигранта", "ВНЖ Сербия", "ПМЖ Сербия", "виза-ран", "легализация в Сербии", "переезд в Сербию"],
+  alternates: { canonical: "https://svalil.com/roadmap" },
 };
 
 export default function RoadmapPage() {

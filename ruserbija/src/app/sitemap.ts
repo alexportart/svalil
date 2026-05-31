@@ -9,12 +9,11 @@ const BASE_URL = "https://svalil.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: new Date(), changeFrequency: "daily", priority: 1.0 },
+    { url: `${BASE_URL}/roadmap`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE_URL}/articles`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/guides`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/topics`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE_URL}/rates`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.6 },
-    { url: `${BASE_URL}/analysis`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.5 },
-    { url: `${BASE_URL}/scraper`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
   ];
 
   const articlePages: MetadataRoute.Sitemap = getArticles().map((a: Article) => ({

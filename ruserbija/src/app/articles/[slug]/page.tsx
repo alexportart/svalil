@@ -6,6 +6,8 @@ import { Article } from "@/lib/types";
 import Footer from "@/components/Footer";
 import NewBadgeClient from "@/components/NewBadgeClient";
 import SaveLinks from "@/components/SaveLinks";
+import SubscribeCTA from "@/components/SubscribeCTA";
+import JsonLd from "@/components/JsonLd";
 
 function RelatedArticles({ current }: { current: Article }) {
   const related = getArticles()
@@ -39,14 +41,33 @@ export async function generateStaticParams() {
   return getArticles().map(a => ({ slug: a.slug }));
 }
 
+const BASE_URL = "https://svalil.com";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
   if (!article) return {};
+  const url = `${BASE_URL}/articles/${article.slug}`;
   return {
     title: article.title,
     description: article.description,
-    openGraph: { title: article.title, description: article.description, type: "article" },
+    keywords: article.tags,
+    alternates: { canonical: url },
+    openGraph: {
+      title: article.title,
+      description: article.description,
+      type: "article",
+      url,
+      siteName: "Svalil.com",
+      locale: "ru_RS",
+      publishedTime: article.publishedAt,
+      tags: article.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.description,
+    },
   };
 }
 
@@ -82,8 +103,39 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     day: "numeric", month: "long", year: "numeric",
   });
 
+  const url = `${BASE_URL}/articles/${article.slug}`;
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    datePublished: article.publishedAt,
+    dateModified: article.publishedAt,
+    inLanguage: "ru",
+    keywords: article.tags?.join(", "),
+    image: `${BASE_URL}/logo.png`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    author: { "@type": "Organization", name: "Svalil.com", url: BASE_URL },
+    publisher: {
+      "@type": "Organization",
+      name: "Svalil.com",
+      logo: { "@type": "ImageObject", url: `${BASE_URL}/logo.png` },
+    },
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Главная", item: BASE_URL },
+      { "@type": "ListItem", position: 2, name: "Статьи", item: `${BASE_URL}/articles` },
+      { "@type": "ListItem", position: 3, name: article.title, item: url },
+    ],
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: "#F3F5F9" }}>
+      <JsonLd data={articleLd} />
+      <JsonLd data={breadcrumbLd} />
       <article style={{ maxWidth: 740, margin: "0 auto", padding: "48px 24px 80px" }}>
 
         {/* Breadcrumb */}
@@ -136,6 +188,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           {/* Сохранить себе */}
           <SaveLinks title={article.title} />
+
+          {/* Подписка на каналы */}
+          <SubscribeCTA />
 
           {/* Related */}
           <RelatedArticles current={article} />

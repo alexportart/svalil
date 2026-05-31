@@ -6,6 +6,7 @@ import GuidesClient from "./GuidesClient";
 export const metadata: Metadata = {
   title: "Гайды",
   description: "Пошаговые инструкции для эмигрантов в Сербии: ВНЖ, открытие счёта в банке, переезд и многое другое.",
+  alternates: { canonical: "https://svalil.com/guides" },
 };
 
 export default function GuidesPage() {

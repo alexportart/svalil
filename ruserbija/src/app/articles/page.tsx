@@ -6,6 +6,7 @@ import ArticlesClient from "./ArticlesClient";
 export const metadata: Metadata = {
   title: "Статьи",
   description: "Полезные статьи для русскоязычных эмигрантов в Сербии: жильё, банки, ВНЖ, медицина и другие темы.",
+  alternates: { canonical: "https://svalil.com/articles" },
 };
 
 export default function ArticlesPage() {

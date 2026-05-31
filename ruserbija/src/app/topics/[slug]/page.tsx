@@ -4,7 +4,12 @@ import Link from "next/link";
 import { getCategory, HANDBOOK } from "@/lib/handbook";
 import Footer from "@/components/Footer";
 import AskInGroups from "@/components/AskInGroups";
+import SaveLinks from "@/components/SaveLinks";
+import SubscribeCTA from "@/components/SubscribeCTA";
+import JsonLd from "@/components/JsonLd";
 import CategoryView from "./CategoryView";
+
+const BASE_URL = "https://svalil.com";
 
 export async function generateStaticParams() {
   return HANDBOOK.map(c => ({ slug: c.slug }));
@@ -17,6 +22,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${cat.title} — Справочник эмигранта в Сербии`,
     description: cat.description,
+    alternates: { canonical: `https://svalil.com/topics/${cat.slug}` },
+    openGraph: {
+      title: `${cat.title} — Справочник эмигранта в Сербии`,
+      description: cat.description,
+      type: "article",
+      url: `https://svalil.com/topics/${cat.slug}`,
+      siteName: "Svalil.com",
+      locale: "ru_RS",
+    },
   };
 }
 
@@ -25,8 +39,33 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const cat = getCategory(slug);
   if (!cat) notFound();
 
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: "ru",
+    mainEntity: cat.entries.map(e => ({
+      "@type": "Question",
+      name: e.title,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: e.content.replace(/\n+/g, " ").trim(),
+      },
+    })),
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Главная", item: BASE_URL },
+      { "@type": "ListItem", position: 2, name: "Справочник", item: `${BASE_URL}/topics` },
+      { "@type": "ListItem", position: 3, name: cat.title, item: `${BASE_URL}/topics/${cat.slug}` },
+    ],
+  };
+
   return (
     <div style={{ minHeight: "100vh" }}>
+      <JsonLd data={faqLd} />
+      <JsonLd data={breadcrumbLd} />
       <div style={{ maxWidth: 860, margin: "0 auto", padding: "48px 24px 80px" }}>
         {/* Breadcrumb */}
         <nav style={{ marginBottom: 28, fontSize: 13, color: "var(--text-muted)" }}>
@@ -60,6 +99,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         <div style={{ marginTop: 28 }}>
           <AskInGroups />
         </div>
+
+        {/* Сохранить себе */}
+        <SaveLinks title={cat.title} />
+
+        {/* Подписка на каналы */}
+        <SubscribeCTA />
 
         {/* Назад */}
         <div style={{ marginTop: 40, paddingTop: 28, borderTop: "1px solid var(--border)" }}>
