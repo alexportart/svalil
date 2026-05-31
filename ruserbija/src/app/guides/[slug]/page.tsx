@@ -2,39 +2,14 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { getGuide, getGuides } from "@/lib/guides";
-import { Guide } from "@/lib/types";
 import Footer from "@/components/Footer";
 import NewBadgeClient from "@/components/NewBadgeClient";
 import SaveLinks from "@/components/SaveLinks";
 import SubscribeCTA from "@/components/SubscribeCTA";
 import JsonLd from "@/components/JsonLd";
+import RelatedContent from "@/components/RelatedContent";
+import { getRelatedContent } from "@/lib/related";
 
-function RelatedGuides({ current }: { current: Guide }) {
-  const related = getGuides()
-    .filter(g => g.slug !== current.slug && g.category === current.category)
-    .slice(0, 3);
-  if (related.length === 0) return null;
-  return (
-    <div style={{ marginTop: 48, paddingTop: 36, borderTop: "1px solid rgba(13,27,76,0.08)" }}>
-      <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0D1B4C", marginBottom: 16 }}>
-        Похожие гайды
-      </h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {related.map(g => (
-          <Link key={g.slug} href={`/guides/${g.slug}`} style={{ textDecoration: "none" }}>
-            <div style={{
-              background: "#F3F5F9", border: "1.5px solid rgba(13,27,76,0.1)",
-              borderRadius: 12, padding: "14px 18px", transition: "border-color 0.15s",
-            }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: "#0D1B4C", marginBottom: 4 }}>{g.title}</div>
-              <div style={{ fontSize: 12, color: "#6B7280" }}>{g.steps.length} шагов · {(g as any).timeRequired ?? (g as any).estimatedTime}</div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export async function generateStaticParams() {
   return getGuides().map(g => ({ slug: g.slug }));
@@ -217,7 +192,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <SubscribeCTA />
 
           {/* Related */}
-          <RelatedGuides current={guide} />
+          <RelatedContent items={getRelatedContent({
+            currentType: "guide",
+            currentSlug: guide.slug,
+            categories: [guide.category],
+          })} />
 
           {/* Back */}
           <div style={{ marginTop: 36, paddingTop: 24, borderTop: "1px solid rgba(13,27,76,0.08)" }}>

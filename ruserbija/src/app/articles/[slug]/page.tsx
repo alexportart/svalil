@@ -2,40 +2,13 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { getArticle, getArticles } from "@/lib/articles";
-import { Article } from "@/lib/types";
 import Footer from "@/components/Footer";
 import NewBadgeClient from "@/components/NewBadgeClient";
 import SaveLinks from "@/components/SaveLinks";
 import SubscribeCTA from "@/components/SubscribeCTA";
 import JsonLd from "@/components/JsonLd";
-
-function RelatedArticles({ current }: { current: Article }) {
-  const related = getArticles()
-    .filter(a => a.slug !== current.slug && a.category === current.category)
-    .slice(0, 3);
-  if (related.length === 0) return null;
-  return (
-    <div style={{ marginTop: 48, paddingTop: 40, borderTop: "1px solid rgba(13,27,76,0.1)" }}>
-      <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0D1B4C", marginBottom: 16 }}>
-        Читайте также
-      </h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {related.map(a => (
-          <Link key={a.slug} href={`/articles/${a.slug}`} style={{ textDecoration: "none" }}>
-            <div style={{
-              background: "#fff", border: "1.5px solid rgba(13,27,76,0.1)",
-              borderRadius: 12, padding: "14px 18px",
-              transition: "border-color 0.15s",
-            }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: "#0D1B4C", marginBottom: 4 }}>{a.title}</div>
-              <div style={{ fontSize: 12, color: "#6B7280" }}>{a.readTime} мин чтения</div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
+import RelatedContent from "@/components/RelatedContent";
+import { getRelatedContent } from "@/lib/related";
 
 export async function generateStaticParams() {
   return getArticles().map(a => ({ slug: a.slug }));
@@ -193,7 +166,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <SubscribeCTA />
 
           {/* Related */}
-          <RelatedArticles current={article} />
+          <RelatedContent items={getRelatedContent({
+            currentType: "article",
+            currentSlug: article.slug,
+            categories: [article.category],
+          })} />
 
           {/* Back */}
           <div style={{ marginTop: 36, paddingTop: 24, borderTop: "1px solid rgba(13,27,76,0.08)" }}>

@@ -7,6 +7,8 @@ import AskInGroups from "@/components/AskInGroups";
 import SaveLinks from "@/components/SaveLinks";
 import SubscribeCTA from "@/components/SubscribeCTA";
 import JsonLd from "@/components/JsonLd";
+import RelatedContent from "@/components/RelatedContent";
+import { getRelatedForTopic } from "@/lib/related";
 import CategoryView from "./CategoryView";
 
 const BASE_URL = "https://svalil.com";
@@ -94,6 +96,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
         {/* Подтемы */}
         <CategoryView entries={cat.entries} />
+
+        {/* Связанные статьи и гайды */}
+        <RelatedContent items={getRelatedForTopic(cat.slug)} />
 
         {/* Спросить в группе */}
         <div style={{ marginTop: 28 }}>
